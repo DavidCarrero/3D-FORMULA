@@ -7,10 +7,10 @@ E-commerce de productos impresos en 3D para gamers, coleccionistas y cultura gee
 ## Desarrollo
 
 ```bash
-npm install
+pnpm install
 cp .env.example .env    # llaves Wompi sandbox, Resend, etc.
-npm run dev             # http://localhost:4321
-npm run build           # verifica y genera .vercel/output
+pnpm dev                # http://localhost:4321
+pnpm build              # verifica y genera .vercel/output
 ```
 
 Sin llaves de Wompi el checkout funciona en **modo demo** (crea el pedido y devuelve la referencia, sin abrir el widget).

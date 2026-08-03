@@ -1,0 +1,227 @@
+[
+  {
+    "id": "busto-goku-ssj",
+    "nombre": "Busto Goku Super Saiyan",
+    "slug": "busto-goku-ssj",
+    "precio": 89900,
+    "precioAntes": 109900,
+    "categoria": "anime",
+    "imagenes": ["/img/productos/busto-goku-ssj-1.webp"],
+    "descripcion": "Busto coleccionable de Goku en transformación Super Saiyan, impreso en resina de alto detalle con acabado a mano. Base con logo grabado y peana antideslizante.",
+    "material": "Resina 8K + acabado mate",
+    "dimensiones": "18 × 14 × 22 cm",
+    "colores": [
+      { "nombre": "Full color", "hex": "#f5b942" },
+      { "nombre": "Gris primer", "hex": "#8a8a95" }
+    ],
+    "tiempoFabricacion": "5–7 días hábiles",
+    "stock": 8,
+    "destacado": true,
+    "etiqueta": "mas-vendido"
+  },
+  {
+    "id": "soporte-control-arcade",
+    "nombre": "Soporte doble para controles Arcade",
+    "slug": "soporte-control-arcade",
+    "precio": 54900,
+    "categoria": "gaming",
+    "imagenes": ["/img/productos/soporte-control-arcade-1.webp"],
+    "descripcion": "Soporte de escritorio para dos controles con estética arcade retro. Compatible con mandos de PS5, Xbox y Switch Pro. Canales ocultos para el cable de carga.",
+    "material": "PLA+ premium",
+    "dimensiones": "24 × 12 × 14 cm",
+    "colores": [
+      { "nombre": "Negro", "hex": "#171719" },
+      { "nombre": "Verde neón", "hex": "#95FC00" },
+      { "nombre": "Morado", "hex": "#6539ED" }
+    ],
+    "tiempoFabricacion": "3–5 días hábiles",
+    "stock": 15,
+    "destacado": true,
+    "etiqueta": "nuevo"
+  },
+  {
+    "id": "llavero-nissan-gtr",
+    "nombre": "Llavero Nissan GT-R R35",
+    "slug": "llavero-nissan-gtr",
+    "precio": 24900,
+    "categoria": "automotriz",
+    "imagenes": ["/img/productos/llavero-nissan-gtr-1.webp"],
+    "descripcion": "Réplica a escala del GT-R R35 convertida en llavero resistente. Argolla metálica reforzada y detalle de faros pintado a mano.",
+    "material": "PETG + argolla de acero",
+    "dimensiones": "6 × 2.5 × 1.8 cm",
+    "colores": [
+      { "nombre": "Gris nardo", "hex": "#8a8a95" },
+      { "nombre": "Blanco", "hex": "#FDFDFC" },
+      { "nombre": "Azul bayside", "hex": "#2456c9" }
+    ],
+    "tiempoFabricacion": "2–3 días hábiles",
+    "stock": 40,
+    "destacado": true
+  },
+  {
+    "id": "lampara-luna-led",
+    "nombre": "Lámpara Luna LED táctil",
+    "slug": "lampara-luna-led",
+    "precio": 74900,
+    "precioAntes": 89900,
+    "categoria": "decoracion",
+    "imagenes": ["/img/productos/lampara-luna-led-1.webp"],
+    "descripcion": "Lámpara esférica con relieve lunar real impreso capa a capa. Control táctil, 3 temperaturas de luz y batería recargable USB-C.",
+    "material": "PLA translúcido + módulo LED",
+    "dimensiones": "Ø 15 cm",
+    "colores": [{ "nombre": "Natural", "hex": "#f0ead6" }],
+    "tiempoFabricacion": "4–6 días hábiles",
+    "stock": 12,
+    "destacado": true,
+    "etiqueta": "premium"
+  },
+  {
+    "id": "organizador-escritorio-hex",
+    "nombre": "Organizador hexagonal modular",
+    "slug": "organizador-escritorio-hex",
+    "precio": 44900,
+    "categoria": "accesorios",
+    "imagenes": ["/img/productos/organizador-hex-1.webp"],
+    "descripcion": "Set de 5 módulos hexagonales apilables para lapiceros, tarjetas y cables. Se conectan entre sí con imanes de neodimio incluidos.",
+    "material": "PLA+ mate",
+    "dimensiones": "9 × 8 × 10 cm c/u",
+    "colores": [
+      { "nombre": "Negro", "hex": "#171719" },
+      { "nombre": "Verde neón", "hex": "#95FC00" },
+      { "nombre": "Gris", "hex": "#8a8a95" }
+    ],
+    "tiempoFabricacion": "3–4 días hábiles",
+    "stock": 20,
+    "destacado": true
+  },
+  {
+    "id": "figura-personalizada-retrato",
+    "nombre": "Figura personalizada desde tu foto",
+    "slug": "figura-personalizada-retrato",
+    "precio": 149900,
+    "categoria": "personalizados",
+    "imagenes": ["/img/productos/figura-personalizada-1.webp"],
+    "descripcion": "Convertimos tu foto en una figura 3D de cuerpo completo. Incluye modelado digital, una ronda de ajustes y base personalizada con nombre.",
+    "material": "Resina 8K pintada a mano",
+    "dimensiones": "Altura 15 cm (otras a pedido)",
+    "colores": [{ "nombre": "Full color", "hex": "#f5b942" }],
+    "tiempoFabricacion": "10–15 días hábiles",
+    "stock": 5,
+    "destacado": true,
+    "etiqueta": "premium"
+  },
+  {
+    "id": "diorama-zelda-escudo",
+    "nombre": "Escudo Hylian — réplica de pared",
+    "slug": "diorama-zelda-escudo",
+    "precio": 129900,
+    "categoria": "gaming",
+    "imagenes": ["/img/productos/escudo-hylian-1.webp"],
+    "descripcion": "Réplica del escudo Hylian a media escala con soporte de pared oculto. Impreso en secciones ensambladas y pintado con acabado metálico.",
+    "material": "PLA+ / pintura acrílica",
+    "dimensiones": "45 × 38 × 5 cm",
+    "colores": [{ "nombre": "Clásico", "hex": "#2456c9" }],
+    "tiempoFabricacion": "8–10 días hábiles",
+    "stock": 4,
+    "etiqueta": "premium"
+  },
+  {
+    "id": "maceta-totoro",
+    "nombre": "Maceta Totoro con drenaje",
+    "slug": "maceta-totoro",
+    "precio": 39900,
+    "categoria": "anime",
+    "imagenes": ["/img/productos/maceta-totoro-1.webp"],
+    "descripcion": "Maceta de Totoro con bandeja de drenaje oculta, ideal para suculentas. Superficie texturizada que imita el pelaje del personaje.",
+    "material": "PLA+ apto exteriores",
+    "dimensiones": "12 × 11 × 13 cm",
+    "colores": [
+      { "nombre": "Gris", "hex": "#8a8a95" },
+      { "nombre": "Blanco", "hex": "#FDFDFC" }
+    ],
+    "tiempoFabricacion": "3–4 días hábiles",
+    "stock": 18
+  },
+  {
+    "id": "soporte-celular-turbo",
+    "nombre": "Soporte celular Turbo Intake",
+    "slug": "soporte-celular-turbo",
+    "precio": 34900,
+    "categoria": "automotriz",
+    "imagenes": ["/img/productos/soporte-turbo-1.webp"],
+    "descripcion": "Soporte de escritorio con forma de turbo compresor, con álabes giratorios reales. Ángulo de visión ajustable en dos posiciones.",
+    "material": "PETG + rodamiento",
+    "dimensiones": "11 × 10 × 9 cm",
+    "colores": [
+      { "nombre": "Plata", "hex": "#c9c9d6" },
+      { "nombre": "Negro", "hex": "#171719" }
+    ],
+    "tiempoFabricacion": "3–5 días hábiles",
+    "stock": 22,
+    "etiqueta": "nuevo"
+  },
+  {
+    "id": "panel-luz-nanoleaf",
+    "nombre": "Paneles de luz modulares (set x6)",
+    "slug": "panel-luz-nanoleaf",
+    "precio": 119900,
+    "categoria": "decoracion",
+    "imagenes": ["/img/productos/paneles-luz-1.webp"],
+    "descripcion": "Set de 6 paneles triangulares difusores con tiras LED RGB direccionables incluidas. Control por app y montaje adhesivo sin daños en la pared.",
+    "material": "PLA difusor + LED WS2812B",
+    "dimensiones": "19 cm por lado c/u",
+    "colores": [{ "nombre": "Blanco difusor", "hex": "#FDFDFC" }],
+    "tiempoFabricacion": "6–8 días hábiles",
+    "stock": 7,
+    "etiqueta": "mas-vendido"
+  },
+  {
+    "id": "portallaves-mando-ps",
+    "nombre": "Portallaves de pared control PS",
+    "slug": "portallaves-mando-ps",
+    "precio": 29900,
+    "categoria": "accesorios",
+    "imagenes": ["/img/productos/portallaves-mando-1.webp"],
+    "descripcion": "Organizador de pared con forma de control clásico: cada gatillo sostiene un juego de llaves. Incluye tornillos y chazos.",
+    "material": "PLA+",
+    "dimensiones": "16 × 10 × 4 cm",
+    "colores": [
+      { "nombre": "Negro", "hex": "#171719" },
+      { "nombre": "Morado", "hex": "#6539ED" },
+      { "nombre": "Verde neón", "hex": "#95FC00" }
+    ],
+    "tiempoFabricacion": "2–3 días hábiles",
+    "stock": 30
+  },
+  {
+    "id": "trofeo-empresa-logo",
+    "nombre": "Trofeo corporativo con tu logo",
+    "slug": "trofeo-empresa-logo",
+    "precio": 99900,
+    "categoria": "personalizados",
+    "imagenes": ["/img/productos/trofeo-logo-1.webp"],
+    "descripcion": "Trofeo o reconocimiento con el logo de tu empresa en relieve 3D y placa grabada. Descuentos por volumen para eventos.",
+    "material": "PLA seda + base MDF",
+    "dimensiones": "Altura 20 cm",
+    "colores": [
+      { "nombre": "Dorado seda", "hex": "#d4af37" },
+      { "nombre": "Plata seda", "hex": "#c9c9d6" }
+    ],
+    "tiempoFabricacion": "7–10 días hábiles",
+    "stock": 10
+  },
+  {
+    "id": "alerón-escala-drift",
+    "nombre": "Kit alerones escala 1:24 (set x4)",
+    "slug": "aleron-escala-drift",
+    "precio": 19900,
+    "categoria": "automotriz",
+    "imagenes": ["/img/productos/aleron-drift-1.webp"],
+    "descripcion": "Cuatro estilos de alerón para tus modelos a escala 1:24: GT wing, ducktail, drag y drift. Se fijan con el adhesivo incluido.",
+    "material": "Resina",
+    "dimensiones": "Escala 1:24",
+    "colores": [{ "nombre": "Gris primer", "hex": "#8a8a95" }],
+    "tiempoFabricacion": "2–3 días hábiles",
+    "stock": 35
+  }
+]

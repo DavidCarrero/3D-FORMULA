@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Hero from '../components/home/Hero.astro';
+import TrustBar from '../components/home/TrustBar.astro';
+import CategoriaGrid from '../components/home/CategoriaGrid.astro';
+import MasVendidos from '../components/home/MasVendidos.astro';
+import SobreNosotros from '../components/home/SobreNosotros.astro';
+import CtaBanner from '../components/home/CtaBanner.astro';
+
+export const prerender = true;
+
+const productos = await getCollection('productos');
+const destacados = productos.filter((p) => p.data.destacado).slice(0, 6);
+---
+
+<Base title="Diseños que cobran vida en 3D">
+  <main>
+    <Hero />
+    <TrustBar />
+    <CategoriaGrid />
+    <MasVendidos productos={destacados} />
+    <SobreNosotros />
+    <CtaBanner />
+  </main>
+</Base>

@@ -1,0 +1,252 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/tienda/ProductCard.astro';
+import { cop } from '../../lib/money';
+import { catLabel, categorias } from '../../data/categorias';
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  const productos = await getCollection('productos');
+  return productos.map((p) => ({ params: { slug: p.data.slug }, props: { producto: p.data } }));
+}
+
+const { producto: p } = Astro.props;
+const cat = categorias.find((c) => c.slug === p.categoria)!;
+const todos = await getCollection('productos');
+const relacionados = todos.filter((x) => x.data.categoria === p.categoria && x.data.slug !== p.slug).slice(0, 4);
+const descuento = p.precioAntes ? Math.round((1 - p.precio / p.precioAntes) * 100) : 0;
+const numero = import.meta.env.PUBLIC_WHATSAPP || '573000000000';
+
+const specs = [
+  { k: 'Material', v: p.material },
+  { k: 'Dimensiones', v: p.dimensiones },
+  { k: 'Tiempo de fabricación', v: p.tiempoFabricacion },
+  { k: 'Categoría', v: catLabel(p.categoria) },
+];
+
+const cartBase = {
+  slug: p.slug,
+  nombre: p.nombre,
+  precio: p.precio,
+  categoria: p.categoria,
+  color: p.colores[0]?.nombre,
+  tint: cat.frame,
+  wash: cat.wash,
+};
+---
+
+<Base title={p.nombre} description={p.descripcion}>
+  <main class="container">
+    <div class="crumbs">
+      Inicio › <a href="/tienda">Tienda</a> › <a href={`/tienda/${p.categoria}`}>{catLabel(p.categoria)}</a> ›
+      <span class="fg">{p.nombre}</span>
+    </div>
+
+    <div class="split top">
+      <!-- Galería con perspectiva -->
+      <div class="gallery">
+        <div class="main-img" data-hero data-tilt="8" data-zoom style={`background:${cat.wash}`}>
+          <div class="shape" data-depth="34" style={`background:${cat.frame}`}></div>
+          <span class="slot">Slot imagen · 1000×1000</span>
+        </div>
+        <div class="thumbs">
+          {[0, 1, 2, 3].map((i) => (
+            <button class:list={['thumb', { active: i === 0 }]} style={`background:${cat.wash}`} aria-label={`Vista ${i + 1}`}>
+              <div class="shape-mini" style={`background:${cat.frame}`}></div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <!-- Info -->
+      <div data-hero>
+        <div class="tags">
+          {p.etiqueta === 'mas-vendido' && <span class="tag tag-neon">Más vendido</span>}
+          {p.etiqueta === 'nuevo' && <span class="tag tag-purple">Nuevo</span>}
+          {p.etiqueta === 'premium' && <span class="tag tag-deep">Premium</span>}
+          <span class="tag tag-deep">Impreso en 3D</span>
+        </div>
+        <h1 class="display">{p.nombre}</h1>
+        <div class="prices">
+          <span class="price">{cop(p.precio)}</span>
+          {p.precioAntes && <span class="before">{cop(p.precioAntes)}</span>}
+          {descuento > 0 && <span class="off">-{descuento}%</span>}
+        </div>
+        <p class="desc">{p.descripcion}</p>
+
+        <div class="specs">
+          {specs.map((s) => (
+            <div class="spec"><span>{s.k}</span><strong>{s.v}</strong></div>
+          ))}
+        </div>
+
+        {p.colores.length > 1 && (
+          <div class="colors">
+            <span class="label">Color</span>
+            <div class="swatches" data-swatches>
+              {p.colores.map((c, i) => (
+                <button
+                  class:list={['swatch', { active: i === 0 }]}
+                  title={c.nombre}
+                  data-color={c.nombre}
+                  style={`background:${c.hex}`}
+                ></button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div class="qty-row">
+          <div class="qty">
+            <button data-qty-dec aria-label="Menos">−</button>
+            <div data-qty-value>1</div>
+            <button data-qty-inc aria-label="Más">+</button>
+          </div>
+          <span class="stock">✓ {p.stock} unidades disponibles</span>
+        </div>
+
+        <div class="buy">
+          <button
+            class="btn btn-neon"
+            data-add-to-cart
+            data-producto={JSON.stringify(cartBase)}
+            data-cantidad="1"
+          >Agregar al carrito</button>
+          <a href="/carrito" class="btn btn-purple" data-buy-now data-producto={JSON.stringify(cartBase)}>Comprar ahora</a>
+        </div>
+
+        <div class="ask">
+          <span>¿Tienes alguna pregunta sobre esta pieza?</span>
+          <a href={`https://wa.me/${numero}?text=${encodeURIComponent(`Hola, me interesa "${p.nombre}" (${Astro.url.href})`)}`} target="_blank" rel="noopener">Escríbenos por WhatsApp →</a>
+        </div>
+        <div class="fine">Pago seguro con Wompi · PSE, Nequi, Bancolombia y tarjetas · Envío $8.900 (gratis desde $200.000)</div>
+      </div>
+    </div>
+
+    {relacionados.length > 0 && (
+      <section class="rel">
+        <h2 class="display" data-reveal>Productos <span class="neon">relacionados</span></h2>
+        <div class="grid">
+          {relacionados.map((r) => <ProductCard producto={r.data} />)}
+        </div>
+      </section>
+    )}
+  </main>
+</Base>
+
+<script>
+  import { addToCart } from '../../lib/cart';
+
+  function bind() {
+    const addBtn = document.querySelector<HTMLElement>('[data-add-to-cart]');
+    const buyBtn = document.querySelector<HTMLAnchorElement>('[data-buy-now]');
+    const qtyEl = document.querySelector<HTMLElement>('[data-qty-value]');
+    if (!addBtn || !qtyEl) return;
+
+    let qty = 1;
+    const syncQty = () => {
+      qtyEl.textContent = String(qty);
+      addBtn.dataset.cantidad = String(qty);
+    };
+    document.querySelector('[data-qty-dec]')?.addEventListener('click', () => { qty = Math.max(1, qty - 1); syncQty(); });
+    document.querySelector('[data-qty-inc]')?.addEventListener('click', () => { qty += 1; syncQty(); });
+
+    // Selección de color: actualiza el payload de ambos botones
+    document.querySelectorAll<HTMLElement>('[data-swatches] .swatch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        document.querySelectorAll('[data-swatches] .swatch').forEach((s) => s.classList.remove('active'));
+        sw.classList.add('active');
+        for (const btn of [addBtn, buyBtn]) {
+          if (!btn) continue;
+          const data = JSON.parse(btn.dataset.producto!);
+          data.color = sw.dataset.color;
+          btn.dataset.producto = JSON.stringify(data);
+        }
+      });
+    });
+
+    // Comprar ahora: agrega y navega al carrito
+    buyBtn?.addEventListener('click', () => {
+      addToCart(JSON.parse(buyBtn.dataset.producto!), qty);
+    });
+  }
+  document.addEventListener('astro:page-load', bind);
+</script>
+
+<style>
+  main { padding: 24px 24px clamp(48px, 6vw, 80px); }
+  .crumbs { font-size: 12px; color: var(--faint); margin-bottom: 22px; }
+  .crumbs a { color: var(--neon); }
+  .fg { color: var(--fg); }
+  .top { align-items: start; }
+
+  .gallery { display: flex; gap: 14px; flex-direction: row-reverse; }
+  .main-img {
+    flex: 1; aspect-ratio: 1/1; border: 1px solid var(--line-2);
+    display: grid; place-items: center; position: relative; overflow: hidden;
+    transform-style: preserve-3d; will-change: transform;
+  }
+  .shape {
+    width: 52%; aspect-ratio: 3/4; opacity: .65; will-change: transform;
+    clip-path: polygon(50% 0, 80% 20%, 88% 60%, 70% 100%, 30% 100%, 12% 60%, 20% 20%);
+  }
+  .slot { position: absolute; bottom: 14px; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--ghost); }
+  .thumbs { display: flex; flex-direction: column; gap: 10px; width: 76px; }
+  .thumb { aspect-ratio: 1/1; border: 1px solid var(--line-3); display: grid; place-items: center; cursor: pointer; }
+  .thumb.active { border-color: var(--neon); }
+  .shape-mini { width: 48%; aspect-ratio: 3/4; opacity: .5; clip-path: polygon(50% 0, 80% 20%, 88% 60%, 70% 100%, 30% 100%, 12% 60%, 20% 20%); }
+
+  .tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tag { font-size: 10px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; padding: 6px 10px; }
+  .tag-neon { background: var(--neon); color: var(--bg); }
+  .tag-purple { background: var(--purple); color: #fff; }
+  .tag-deep { background: var(--purple-deep); color: #fff; }
+
+  h1 { margin: 0; font-size: clamp(30px, 3.6vw, 46px); line-height: 1.02; }
+  .prices { display: flex; align-items: baseline; gap: 14px; margin-top: 20px; flex-wrap: wrap; }
+  .price { font-size: 34px; font-weight: 900; color: var(--neon-2); line-height: 1; }
+  .before { font-size: 15px; color: var(--ghost); text-decoration: line-through; }
+  .off { background: var(--purple); color: #fff; font-size: 11px; font-weight: 900; padding: 5px 9px; }
+  .desc { margin: 18px 0 0; font-size: 15px; line-height: 1.65; color: var(--muted); text-wrap: pretty; }
+
+  .specs { margin-top: 22px; display: flex; flex-direction: column; gap: 1px; background: var(--line-2); border: 1px solid var(--line-2); }
+  .spec { background: var(--bg-card); display: flex; justify-content: space-between; gap: 16px; padding: 12px 16px; font-size: 14px; }
+  .spec span { color: var(--muted-3); letter-spacing: .04em; }
+  .spec strong { font-weight: 700; text-align: right; }
+
+  .colors { margin-top: 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .label { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted-3); }
+  .swatches { display: flex; gap: 8px; }
+  .swatch { width: 30px; height: 30px; border: 2px solid var(--line-3); cursor: pointer; padding: 0; }
+  .swatch.active { border-color: var(--neon); }
+
+  .qty-row { margin-top: 22px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .qty { display: flex; border: 1px solid var(--line-3); }
+  .qty button { width: 44px; height: 48px; background: none; border: none; color: var(--fg); font-size: 20px; cursor: pointer; }
+  .qty button:hover { background: #12121c; }
+  .qty div { width: 56px; height: 48px; display: grid; place-items: center; font-weight: 800; border-inline: 1px solid var(--line-3); }
+  .stock { font-size: 13px; color: var(--neon); font-weight: 700; }
+
+  .buy { margin-top: 20px; display: grid; gap: 10px; }
+  .buy .btn { padding: 18px; font-size: 14px; }
+
+  .ask {
+    margin-top: 18px; border: 1px solid var(--line-2); background: var(--bg-card);
+    padding: 16px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted);
+  }
+  .ask a { font-size: 12px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; }
+  .fine { margin-top: 14px; font-size: 12px; color: var(--faint); line-height: 1.7; }
+
+  .rel { margin-top: clamp(48px, 6vw, 80px); }
+  .rel h2 { margin: 0 0 22px; font-size: clamp(24px, 3vw, 36px); }
+  .neon { color: var(--neon); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+
+  @media (max-width: 940px) {
+    .gallery { flex-direction: column-reverse; }
+    .thumbs { flex-direction: row; width: auto; }
+    .thumb { width: 68px; }
+  }
+</style>

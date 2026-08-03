@@ -1,0 +1,158 @@
+---
+import Base from '../layouts/Base.astro';
+
+export const prerender = true;
+---
+
+<Base title="Tu carrito">
+  <main class="container">
+    <h1 class="display" data-hero>Tu <span class="neon">carrito</span></h1>
+    <p class="sub" data-hero><span data-cart-count-label>0</span> artículo(s) · Compra como invitado, sin crear cuenta.</p>
+
+    <div data-cart-empty hidden class="empty">
+      <div>Tu carrito está vacío.</div>
+      <a href="/tienda" class="btn btn-neon">Ir a la tienda</a>
+    </div>
+
+    <div data-cart-full hidden class="split layout">
+      <div class="lines" data-cart-lines><!-- render cliente --></div>
+
+      <aside class="summary">
+        <h2>Resumen</h2>
+        <div class="row"><span>Subtotal</span><strong data-subtotal></strong></div>
+        <div class="row"><span>Envío</span><strong data-envio></strong></div>
+        <div class="hr"></div>
+        <div class="row total"><span>Total</span><strong data-total></strong></div>
+        <div class="note" data-envio-note></div>
+        <a href="/checkout" class="btn btn-neon go">Ir a pagar →</a>
+        <div class="paychips">
+          <span class="paychip">PSE</span>
+          <span class="paychip">NEQUI</span>
+          <span class="paychip">TARJETAS</span>
+          <span class="paychip">BANCOLOMBIA</span>
+        </div>
+      </aside>
+    </div>
+
+    <a href="/tienda" class="btn btn-ghost back">← Continuar comprando</a>
+  </main>
+</Base>
+
+<script>
+  import { $cart, $count, $subtotal, $envio, $total, setQty, removeLine } from '../lib/cart';
+  import { cop } from '../lib/money';
+  import { ENVIO_GRATIS_DESDE } from '../data/envios';
+  import { catLabel } from '../data/categorias';
+
+  function render() {
+    const lines = $cart.get();
+    const empty = document.querySelector<HTMLElement>('[data-cart-empty]');
+    const full = document.querySelector<HTMLElement>('[data-cart-full]');
+    const cont = document.querySelector<HTMLElement>('[data-cart-lines]');
+    if (!empty || !full || !cont) return;
+
+    empty.toggleAttribute('hidden', lines.length > 0);
+    full.toggleAttribute('hidden', lines.length === 0);
+
+    const label = document.querySelector('[data-cart-count-label]');
+    if (label) label.textContent = String($count.get());
+
+    cont.innerHTML = lines
+      .map(
+        (l, i) => `
+      <div class="line">
+        <div class="pic" style="background:${l.wash}"><div class="shape" style="background:${l.tint}"></div></div>
+        <div class="info">
+          <div class="name">${l.nombre}</div>
+          <div class="meta">${catLabel(l.categoria)}${l.color ? ` · ${l.color}` : ''} · ${cop(l.precio)} c/u</div>
+          <button class="rm" data-rm="${i}">Eliminar</button>
+        </div>
+        <div class="qty">
+          <button data-dec="${i}" aria-label="Menos">−</button>
+          <div>${l.cantidad}</div>
+          <button data-inc="${i}" aria-label="Más">+</button>
+        </div>
+        <div class="line-total">${cop(l.precio * l.cantidad)}</div>
+      </div>`,
+      )
+      .join('');
+
+    const sub = $subtotal.get();
+    const env = $envio.get();
+    const q = (s: string) => document.querySelector<HTMLElement>(s);
+    q('[data-subtotal]')!.textContent = cop(sub);
+    const envEl = q('[data-envio]')!;
+    envEl.textContent = env === 0 ? '¡Gratis!' : cop(env);
+    envEl.style.color = env === 0 ? '#95FC00' : '';
+    q('[data-total]')!.textContent = cop($total.get());
+    q('[data-envio-note]')!.textContent =
+      env === 0
+        ? 'Tu pedido tiene envío gratis a toda Colombia.'
+        : `Agrega ${cop(ENVIO_GRATIS_DESDE - sub)} más y el envío es gratis.`;
+
+    // acciones
+    cont.querySelectorAll<HTMLElement>('[data-dec]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const l = lines[+b.dataset.dec!];
+        setQty(l.slug, l.color, l.cantidad - 1);
+      }),
+    );
+    cont.querySelectorAll<HTMLElement>('[data-inc]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const l = lines[+b.dataset.inc!];
+        setQty(l.slug, l.color, l.cantidad + 1);
+      }),
+    );
+    cont.querySelectorAll<HTMLElement>('[data-rm]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const l = lines[+b.dataset.rm!];
+        removeLine(l.slug, l.color);
+      }),
+    );
+  }
+
+  let unsub: (() => void) | null = null;
+  document.addEventListener('astro:page-load', () => {
+    if (!document.querySelector('[data-cart-lines]')) return;
+    unsub?.();
+    unsub = $cart.subscribe(render);
+  });
+</script>
+
+<style>
+  main { max-width: 1120px; padding: clamp(32px, 4vw, 56px) 24px clamp(48px, 6vw, 80px); }
+  h1 { margin: 0 0 8px; font-size: clamp(32px, 4vw, 52px); }
+  .neon { color: var(--neon); }
+  .sub { margin: 0 0 28px; color: var(--muted-3); font-size: 14px; }
+
+  .empty { border: 1px solid var(--line-2); background: var(--bg-card); padding: 60px 24px; text-align: center; display: grid; gap: 20px; justify-items: center; font-size: 15px; color: var(--muted); }
+
+  .layout { grid-template-columns: 1.6fr .9fr; align-items: start; }
+  .lines { border: 1px solid var(--line-2); }
+  .lines :global(.line) { display: flex; gap: 16px; padding: 18px; border-bottom: 1px solid #14141e; align-items: center; flex-wrap: wrap; }
+  .lines :global(.pic) { width: 84px; height: 84px; flex: none; display: grid; place-items: center; border: 1px solid var(--line-2); }
+  .lines :global(.shape) { width: 52%; aspect-ratio: 3/4; opacity: .6; clip-path: polygon(50% 0, 80% 20%, 88% 60%, 70% 100%, 30% 100%, 12% 60%, 20% 20%); }
+  .lines :global(.info) { flex: 1; min-width: 140px; }
+  .lines :global(.name) { font-size: 15px; font-weight: 700; }
+  .lines :global(.meta) { font-size: 12px; color: var(--faint); margin-top: 4px; }
+  .lines :global(.rm) { margin-top: 8px; background: none; border: none; padding: 0; cursor: pointer; font-size: 12px; color: var(--muted-3); letter-spacing: .06em; text-transform: uppercase; }
+  .lines :global(.rm:hover) { color: #ff5a4d; }
+  .lines :global(.qty) { display: flex; border: 1px solid var(--line-3); }
+  .lines :global(.qty button) { width: 36px; height: 40px; background: none; border: none; color: var(--fg); cursor: pointer; }
+  .lines :global(.qty button:hover) { background: #12121c; }
+  .lines :global(.qty div) { width: 44px; height: 40px; display: grid; place-items: center; font-weight: 800; border-inline: 1px solid var(--line-3); }
+  .lines :global(.line-total) { width: 110px; text-align: right; font-size: 16px; font-weight: 900; color: var(--neon-2); }
+
+  .summary { border: 1px solid var(--line-2); background: var(--bg-card); padding: 22px; position: sticky; top: 96px; }
+  .summary h2 { margin: 0 0 18px; font-size: 14px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
+  .row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 12px; }
+  .row span { color: var(--muted-3); }
+  .hr { height: 1px; background: var(--line-2); margin: 4px 0 12px; }
+  .total span { font-weight: 900; letter-spacing: .1em; text-transform: uppercase; font-size: 13px; color: var(--fg); }
+  .total strong { font-size: 24px; font-weight: 900; color: var(--neon-2); }
+  .note { font-size: 12px; color: var(--faint); line-height: 1.6; margin-top: 4px; }
+  .go { width: 100%; margin-top: 20px; padding: 17px; }
+  .paychips { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .back { margin-top: 24px; padding: 13px 20px; font-size: 12px; }
+</style>

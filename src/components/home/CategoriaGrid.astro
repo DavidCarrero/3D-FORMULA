@@ -1,0 +1,50 @@
+---
+import { categorias } from '../../data/categorias';
+---
+
+<section class="container block">
+  <div class="block-head">
+    <h2 class="display" data-reveal>Explora por <span class="neon">categorías</span></h2>
+    <a href="/tienda" class="see-all">Ver todas →</a>
+  </div>
+  <div class="cats">
+    {categorias.map((c) => (
+      <a href={`/tienda/${c.slug}`} class="cat-card" data-reveal data-tilt="9" style={`--frame:${c.frame};--wash:${c.wash}`}>
+        <div class="cat-media">
+          <div class="hex" data-depth="30"></div>
+          <span class="slot-mini">Slot imagen</span>
+        </div>
+        <div class="cat-body">
+          <div class="cat-name">{c.label}</div>
+          <div class="cat-cta">Ver productos →</div>
+        </div>
+      </a>
+    ))}
+  </div>
+</section>
+
+<style>
+  .block { padding-top: clamp(48px, 6vw, 84px); }
+  .block-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 26px; }
+  .block-head h2 { margin: 0; font-size: clamp(28px, 3.4vw, 44px); }
+  .neon { color: var(--neon); }
+  .see-all { color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  .see-all:hover { color: var(--neon); }
+
+  .cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+  .cat-card {
+    display: block; border: 1px solid var(--frame); color: var(--fg);
+    background: linear-gradient(170deg, var(--wash), #05050d 70%);
+    transition: box-shadow .25s; transform-style: preserve-3d; will-change: transform;
+  }
+  .cat-card:hover { box-shadow: 0 18px 40px -18px var(--frame); color: var(--fg); }
+  .cat-media { aspect-ratio: 1/1; display: grid; place-items: center; position: relative; overflow: hidden; }
+  .hex {
+    width: 52%; aspect-ratio: 1/1; background: var(--frame); opacity: .55; will-change: transform;
+    clip-path: polygon(50% 4%, 90% 26%, 90% 74%, 50% 96%, 10% 74%, 10% 26%);
+  }
+  .slot-mini { position: absolute; bottom: 8px; font-size: 9px; letter-spacing: .2em; text-transform: uppercase; color: #4d4d5e; }
+  .cat-body { padding: 14px 16px 16px; border-top: 1px solid rgba(255, 255, 255, .07); }
+  .cat-name { font-size: 14px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; }
+  .cat-cta { font-size: 12px; color: var(--muted-3); margin-top: 4px; }
+</style>

@@ -1,0 +1,31 @@
+/* Paleta 3D Fórmula — desde docs/Diseño y Paleta de colores E-comerce.pdf */
+:root {
+  --bg: #010109;
+  --bg-2: #05050d;
+  --bg-card: #08080f;
+  --bg-panel: #131318;
+  --line: #1a1a26;
+  --line-2: #1c1c28;
+  --line-3: #23232f;
+  --line-hover: #2f2f45;
+  --border-btn: #35354a;
+
+  --fg: #FDFDFC;
+  --muted: #a8a8b8;
+  --muted-2: #8a8a9c;
+  --muted-3: #7e7e90;
+  --faint: #6b6b7a;
+  --ghost: #5f5f72;
+
+  --neon: #95FC00;
+  --neon-2: #C7F902;
+  --purple: #6539ED;
+  --purple-deep: #3B0183;
+  --purple-dark: #2D1452;
+
+  --font-sans: 'Archivo', system-ui, sans-serif;
+  --font-display: 'Anton', 'Archivo', sans-serif;
+
+  --container: 1280px;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+}

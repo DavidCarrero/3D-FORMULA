@@ -1,0 +1,67 @@
+---
+import { categorias } from '../../data/categorias';
+---
+
+<footer class="ft">
+  <div class="container grid">
+    <div>
+      <span class="logo-word">3D<span>FÓRMULA</span></span>
+      <p class="ft-copy">Diseñamos, imprimimos y acabamos cada pieza a mano en Medellín, con filamento PLA+ premium y control de calidad en cada lote.</p>
+      <div class="paychips">
+        <span class="paychip">PSE</span>
+        <span class="paychip">NEQUI</span>
+        <span class="paychip">TARJETAS</span>
+        <span class="paychip">BANCOLOMBIA</span>
+      </div>
+    </div>
+    <div>
+      <h3>Categorías</h3>
+      <ul>
+        {categorias.map((c) => (
+          <li><a href={`/tienda/${c.slug}`}>{c.label}</a></li>
+        ))}
+      </ul>
+    </div>
+    <div>
+      <h3>Tienda</h3>
+      <ul>
+        <li><a href="/tienda">Todos los productos</a></li>
+        <li><a href="/carrito">Carrito</a></li>
+        <li><a href="/sobre-nosotros">Sobre nosotros</a></li>
+        <li><a href="/contacto">Contacto</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Ayuda</h3>
+      <ul>
+        <li><a href="/contacto">Escríbenos</a></li>
+        <li><a href="/contacto">Envíos y devoluciones</a></li>
+        <li><a href="/contacto">Pedidos personalizados</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container bottom">
+    <span>© {new Date().getFullYear()} 3D Fórmula · Medellín, Colombia</span>
+    <span>Pago seguro con Wompi</span>
+  </div>
+</footer>
+
+<style>
+  .ft { margin-top: clamp(56px, 7vw, 100px); border-top: 1px solid var(--line); background: var(--bg-2); }
+  .grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 32px; padding-block: clamp(36px, 5vw, 60px); }
+  .logo-word { font-weight: 900; font-style: italic; font-stretch: 75%; font-size: 24px; letter-spacing: -.02em; color: var(--neon); }
+  .logo-word span { color: var(--fg); }
+  .ft-copy { margin: 14px 0 0; max-width: 34ch; font-size: 13.5px; line-height: 1.7; color: var(--muted-3); }
+  .paychips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+  h3 { margin: 0 0 14px; font-size: 11px; font-weight: 900; letter-spacing: .18em; text-transform: uppercase; color: var(--muted-3); }
+  ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  ul a { color: var(--muted); font-size: 14px; }
+  ul a:hover { color: var(--neon); }
+  .bottom {
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    padding-block: 18px; border-top: 1px solid var(--line);
+    font-size: 12px; color: var(--faint);
+  }
+  @media (max-width: 940px) { .grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
+</style>

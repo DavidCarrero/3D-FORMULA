@@ -1,0 +1,29 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ProductCard from '../tienda/ProductCard.astro';
+
+interface Props {
+  productos: Array<CollectionEntry<'productos'>>;
+}
+const { productos } = Astro.props;
+---
+
+<section class="container block">
+  <div class="block-head">
+    <h2 class="display" data-reveal>Más <span class="neon">vendidos</span></h2>
+    <a href="/tienda" class="see-all">Ver todos →</a>
+  </div>
+  <div class="grid-products">
+    {productos.map((p) => <ProductCard producto={p.data} />)}
+  </div>
+</section>
+
+<style>
+  .block { padding-top: clamp(48px, 6vw, 84px); }
+  .block-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 26px; }
+  .block-head h2 { margin: 0; font-size: clamp(28px, 3.4vw, 44px); }
+  .neon { color: var(--neon); }
+  .see-all { color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  .see-all:hover { color: var(--neon); }
+  .grid-products { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+</style>

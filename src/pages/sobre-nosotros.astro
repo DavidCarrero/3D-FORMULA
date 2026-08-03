@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import CtaBanner from '../components/home/CtaBanner.astro';
+
+export const prerender = true;
+
+const stats = [
+  { n: 2500, s: 'Clientes felices' },
+  { n: 4800, s: 'Piezas impresas' },
+  { n: 320, s: 'Diseños propios' },
+  { n: 12, s: 'Ciudades con envíos' },
+];
+---
+
+<Base title="Sobre nosotros">
+  <main>
+    <section class="head">
+      <div class="halo" data-parallax="0.22"></div>
+      <div class="container">
+        <span class="kicker" data-hero>Sobre nosotros</span>
+        <h1 class="display" data-hero>Imprime tu <span class="neon">pasión</span></h1>
+        <p data-hero>Somos un equipo de diseñadores e ingenieros en Medellín. Modelamos, imprimimos y acabamos cada pieza a mano, con filamento PLA+ premium y control de calidad en cada lote.</p>
+      </div>
+    </section>
+
+    <section class="container stats">
+      {stats.map((s) => (
+        <div class="stat" data-reveal>
+          <div class="n"><span data-count={s.n}>0</span>+</div>
+          <div class="s">{s.s}</div>
+        </div>
+      ))}
+    </section>
+
+    <section class="container story">
+      <div class="split">
+        <div class="media" data-reveal data-zoom>
+          <span class="slot">Foto del taller · 1200×750</span>
+        </div>
+        <div data-reveal>
+          <h2 class="display">De un garaje con una impresora<br />a un taller que no se apaga.</h2>
+          <p>3D Fórmula nació de una obsesión: que las piezas que amamos de los videojuegos, el anime y los autos existieran en el mundo real, con la calidad que merecen. Hoy operamos varias impresoras FDM y de resina, y cada pieza pasa por lijado, acabado y control de calidad antes de empacarse.</p>
+          <p>Trabajamos por lotes pequeños y por encargo: eso nos deja cuidar el detalle y ofrecer personalizaciones que una fábrica no puede.</p>
+        </div>
+      </div>
+    </section>
+
+    <CtaBanner />
+  </main>
+</Base>
+
+<style>
+  .head { position: relative; padding: clamp(48px, 7vw, 96px) 0 clamp(28px, 4vw, 48px); overflow: hidden; }
+  .halo { position: absolute; right: -15%; top: -30%; width: 60vw; height: 60vw; background: radial-gradient(circle, rgba(101, 57, 237, .35), transparent 65%); pointer-events: none; }
+  .kicker { font-size: 11px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: var(--neon); }
+  h1 { margin: 10px 0 0; font-size: clamp(40px, 5.4vw, 74px); line-height: .95; }
+  .neon { color: var(--neon); }
+  .head p { margin: 20px 0 0; max-width: 56ch; font-size: 17px; line-height: 1.65; color: var(--muted); }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+  .stat { border: 1px solid var(--line-2); background: var(--bg-card); padding: 26px 22px; }
+  .n { font-size: clamp(30px, 3.4vw, 44px); font-weight: 900; font-style: italic; font-stretch: 75%; color: var(--neon-2); }
+  .s { margin-top: 6px; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted-3); }
+
+  .story { padding-top: clamp(48px, 6vw, 84px); }
+  .media {
+    position: relative; aspect-ratio: 16/10; border: 1px solid var(--line-3);
+    background: radial-gradient(circle at 40% 40%, rgba(149, 252, 0, .14), transparent 55%), linear-gradient(150deg, #0f0a1e, #05050d 60%);
+    display: grid; place-items: center; will-change: transform;
+  }
+  .slot { font-size: 11px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: var(--ghost); }
+  .story h2 { margin: 0; font-size: clamp(24px, 3vw, 38px); line-height: 1.05; }
+  .story p { margin: 16px 0 0; font-size: 15.5px; line-height: 1.7; color: var(--muted); text-wrap: pretty; }
+</style>

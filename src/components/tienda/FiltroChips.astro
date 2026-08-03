@@ -1,0 +1,25 @@
+---
+import { categorias } from '../../data/categorias';
+
+interface Props {
+  activa?: string; // slug de la categoría activa; undefined = "Todos"
+}
+const { activa } = Astro.props;
+---
+
+<div class="chips">
+  <a href="/tienda" class:list={['chip', { active: !activa }]}>Todos</a>
+  {categorias.map((c) => (
+    <a href={`/tienda/${c.slug}`} class:list={['chip', { active: c.slug === activa }]}>{c.label}</a>
+  ))}
+</div>
+
+<style>
+  .chips { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
+  .chip {
+    padding: 12px 18px; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+    border: 1px solid var(--line-3); color: var(--muted); transition: all .2s;
+  }
+  .chip:hover { border-color: var(--neon); color: var(--neon); }
+  .chip.active { background: var(--neon); border-color: var(--neon); color: var(--bg); }
+</style>

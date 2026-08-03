@@ -1,0 +1,95 @@
+---
+import Base from '../layouts/Base.astro';
+
+export const prerender = true;
+
+const numero = import.meta.env.PUBLIC_WHATSAPP || '573000000000';
+---
+
+<Base title="Contacto">
+  <main class="container">
+    <section class="head">
+      <div class="halo" data-parallax="0.2"></div>
+      <h1 class="display" data-hero>Hablemos de tu <span class="neon">idea</span></h1>
+      <p data-hero>¿Quieres una pieza personalizada, un pedido por volumen o tienes dudas sobre un producto? Escríbenos.</p>
+    </section>
+
+    <div class="split layout">
+      <form class="form" data-contact-form>
+        <div class="two">
+          <div class="field"><label for="nombre">Nombre</label><input id="nombre" name="nombre" required /></div>
+          <div class="field"><label for="email">Correo</label><input id="email" name="email" type="email" required /></div>
+        </div>
+        <div class="field">
+          <label for="tema">Tema</label>
+          <select id="tema" name="tema">
+            <option>Pedido personalizado</option>
+            <option>Estado de mi pedido</option>
+            <option>Ventas por volumen / empresas</option>
+            <option>Otro</option>
+          </select>
+        </div>
+        <div class="field"><label for="mensaje">Mensaje</label><textarea id="mensaje" name="mensaje" rows="6" required></textarea></div>
+        <button type="submit" class="btn btn-neon">Enviar mensaje →</button>
+        <div class="ok" data-contact-ok hidden>¡Mensaje enviado! Te responderemos muy pronto.</div>
+        <div class="error" data-contact-error hidden></div>
+      </form>
+
+      <aside class="side" data-reveal>
+        <h2>Respuesta más rápida</h2>
+        <p>Por WhatsApp respondemos en horario hábil, normalmente en menos de una hora.</p>
+        <a class="btn btn-ghost" href={`https://wa.me/${numero}`} target="_blank" rel="noopener">Abrir WhatsApp →</a>
+        <div class="hr"></div>
+        <h2>Taller</h2>
+        <p>Medellín, Colombia<br />Lunes a viernes · 9:00–18:00</p>
+      </aside>
+    </div>
+  </main>
+</Base>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+    if (!form) return;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const ok = document.querySelector<HTMLElement>('[data-contact-ok]')!;
+      const err = document.querySelector<HTMLElement>('[data-contact-error]')!;
+      ok.hidden = err.hidden = true;
+      const res = await fetch('/api/contacto', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+      }).catch(() => null);
+      if (res?.ok) {
+        ok.hidden = false;
+        form.reset();
+      } else {
+        err.textContent = 'No pudimos enviar el mensaje. Intenta por WhatsApp.';
+        err.hidden = false;
+      }
+    });
+  });
+</script>
+
+<style>
+  main { max-width: 1120px; padding: clamp(32px, 4vw, 56px) 24px clamp(48px, 6vw, 80px); }
+  .head { position: relative; margin-bottom: 34px; }
+  .halo { position: absolute; right: -20%; top: -160%; width: 50vw; height: 50vw; background: radial-gradient(circle, rgba(101, 57, 237, .3), transparent 65%); pointer-events: none; }
+  h1 { margin: 0; font-size: clamp(34px, 4.6vw, 60px); line-height: .95; }
+  .neon { color: var(--neon); }
+  .head p { margin: 16px 0 0; max-width: 52ch; font-size: 16px; line-height: 1.6; color: var(--muted); }
+
+  .layout { grid-template-columns: 1.5fr 1fr; align-items: start; }
+  .form { display: grid; gap: 14px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .two { grid-template-columns: 1fr; } }
+  .form .btn { justify-self: start; }
+  .ok { border: 1px solid var(--neon); color: var(--neon); padding: 13px 16px; font-size: 13.5px; }
+  .error { border: 1px solid #ff5a4d; color: #ff9d94; padding: 13px 16px; font-size: 13.5px; }
+
+  .side { border: 1px solid var(--line-2); background: var(--bg-card); padding: 24px; }
+  .side h2 { margin: 0 0 10px; font-size: 13px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: var(--neon); }
+  .side p { margin: 0 0 16px; font-size: 14.5px; line-height: 1.7; color: var(--muted); }
+  .hr { height: 1px; background: var(--line-2); margin: 22px 0; }
+</style>

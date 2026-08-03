@@ -1,0 +1,78 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import Header from '../components/global/Header.astro';
+import Footer from '../components/global/Footer.astro';
+import WhatsAppFab from '../components/global/WhatsAppFab.astro';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = 'Productos únicos impresos en 3D para gamers, coleccionistas y apasionados por la cultura geek. Envíos a toda Colombia.' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · 3D Fórmula</title>
+    <meta name="description" content={description} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Anton&display=swap"
+    />
+    <ClientRouter />
+  </head>
+  <body>
+    <!-- Filtro SVG de trazo irregular para el titular del hero -->
+    <svg aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none">
+      <filter id="brushRough" x="-6%" y="-12%" width="112%" height="124%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.02 0.28" numOctaves="3" seed="14" result="noise"></feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="4.5" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+      </filter>
+    </svg>
+
+    <div class="topbar">🔥 Envíos a toda Colombia por $8.900 | Gratis por compras superiores a $200.000</div>
+
+    <Header />
+    <slot />
+    <Footer />
+    <WhatsAppFab />
+
+    <script>
+      import { initMotion, destroyMotion, flyToCart } from '../lib/motion';
+      import { addToCart } from '../lib/cart';
+
+      document.addEventListener('astro:page-load', initMotion);
+      document.addEventListener('astro:before-swap', destroyMotion);
+
+      // Delegación global: cualquier botón [data-add-to-cart] agrega y anima
+      document.addEventListener('click', (e) => {
+        const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-add-to-cart]');
+        if (!btn) return;
+        e.preventDefault();
+        const data = JSON.parse(btn.dataset.producto || '{}');
+        const cantidad = parseInt(btn.dataset.cantidad || '1', 10);
+        addToCart(data, cantidad);
+        flyToCart(btn);
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  .topbar {
+    background: linear-gradient(90deg, var(--neon), var(--neon-2));
+    color: var(--bg);
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: .04em;
+    text-align: center;
+    padding: 9px 16px;
+    text-transform: uppercase;
+  }
+</style>

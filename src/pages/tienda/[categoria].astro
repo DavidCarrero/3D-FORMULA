@@ -1,0 +1,48 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/tienda/ProductCard.astro';
+import FiltroChips from '../../components/tienda/FiltroChips.astro';
+import { categorias, catLabel } from '../../data/categorias';
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  return categorias.map((c) => ({ params: { categoria: c.slug } }));
+}
+
+const { categoria } = Astro.params;
+const productos = (await getCollection('productos')).filter((p) => p.data.categoria === categoria);
+const label = catLabel(categoria!);
+---
+
+<Base title={`${label} · Tienda`}>
+  <main>
+    <section class="head">
+      <div class="halo" data-parallax="0.2"></div>
+      <div class="container">
+        <div class="crumbs">Inicio › <a href="/tienda">Tienda</a> › <span class="neon">{label}</span></div>
+        <h1 class="display" data-hero>{label}</h1>
+        <p data-hero>{productos.length} producto{productos.length === 1 ? '' : 's'} en esta categoría.</p>
+      </div>
+    </section>
+
+    <section class="container body">
+      <FiltroChips activa={categoria} />
+      <div class="grid">
+        {productos.map((p) => <ProductCard producto={p.data} />)}
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .head { position: relative; padding: clamp(40px, 5vw, 68px) 0 clamp(28px, 3vw, 40px); border-bottom: 1px solid #14141e; overflow: hidden; }
+  .halo { position: absolute; right: -10%; top: -40%; width: 60vw; height: 60vw; background: radial-gradient(circle, rgba(101, 57, 237, .32), transparent 65%); pointer-events: none; }
+  .crumbs { font-size: 12px; color: var(--faint); letter-spacing: .06em; margin-bottom: 16px; }
+  .neon { color: var(--neon); }
+  h1 { margin: 0; font-size: clamp(38px, 5vw, 68px); line-height: .95; }
+  .head p { margin: 16px 0 0; font-size: 16px; color: var(--muted); }
+  .body { padding-top: 24px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+</style>

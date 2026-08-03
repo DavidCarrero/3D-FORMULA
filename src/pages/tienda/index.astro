@@ -1,0 +1,91 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/tienda/ProductCard.astro';
+import FiltroChips from '../../components/tienda/FiltroChips.astro';
+
+export const prerender = true;
+
+const productos = await getCollection('productos');
+---
+
+<Base title="Tienda">
+  <main>
+    <section class="head">
+      <div class="halo" data-parallax="0.2"></div>
+      <div class="container">
+        <div class="crumbs">Inicio › <span class="neon">Tienda</span></div>
+        <h1 class="display" data-hero>Tienda <span class="neon">3D</span></h1>
+        <p data-hero>Explora nuestros productos únicos impresos en 3D con la mejor calidad y detalle.</p>
+      </div>
+    </section>
+
+    <section class="container body">
+      <FiltroChips />
+
+      <div class="toolbar">
+        <span>Mostrando <strong>{productos.length}</strong> productos</span>
+        <label>Ordenar por
+          <select data-sort>
+            <option value="pop">Más vendidos</option>
+            <option value="asc">Precio: menor a mayor</option>
+            <option value="desc">Precio: mayor a menor</option>
+            <option value="new">Novedades</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="grid" data-grid>
+        {productos.map((p) => (
+          <div data-item data-precio={p.data.precio} data-nuevo={p.data.etiqueta === 'nuevo' ? 1 : 0} data-pop={p.data.destacado ? 1 : 0}>
+            <ProductCard producto={p.data} />
+          </div>
+        ))}
+      </div>
+    </section>
+  </main>
+</Base>
+
+<script>
+  // Ordenamiento en cliente (sin filtros complejos en el MVP)
+  function bind() {
+    const sel = document.querySelector<HTMLSelectElement>('[data-sort]');
+    const grid = document.querySelector<HTMLElement>('[data-grid]');
+    if (!sel || !grid) return;
+    sel.addEventListener('change', () => {
+      const items = [...grid.querySelectorAll<HTMLElement>('[data-item]')];
+      const by = sel.value;
+      items.sort((a, b) => {
+        const pa = +a.dataset.precio!, pb = +b.dataset.precio!;
+        if (by === 'asc') return pa - pb;
+        if (by === 'desc') return pb - pa;
+        if (by === 'new') return +b.dataset.nuevo! - +a.dataset.nuevo!;
+        return +b.dataset.pop! - +a.dataset.pop!;
+      });
+      items.forEach((el) => grid.appendChild(el));
+    });
+  }
+  document.addEventListener('astro:page-load', bind);
+</script>
+
+<style>
+  .head { position: relative; padding: clamp(40px, 5vw, 68px) 0 clamp(28px, 3vw, 40px); border-bottom: 1px solid #14141e; overflow: hidden; }
+  .halo { position: absolute; right: -10%; top: -40%; width: 60vw; height: 60vw; background: radial-gradient(circle, rgba(101, 57, 237, .32), transparent 65%); pointer-events: none; }
+  .crumbs { font-size: 12px; color: var(--faint); letter-spacing: .06em; margin-bottom: 16px; }
+  .neon { color: var(--neon); }
+  h1 { margin: 0; font-size: clamp(38px, 5vw, 68px); line-height: .95; }
+  .head p { margin: 16px 0 0; max-width: 460px; font-size: 16px; line-height: 1.6; color: var(--muted); }
+
+  .body { padding-top: 24px; }
+  .toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    padding: 14px 0; border-block: 1px solid #14141e; margin-bottom: 22px;
+    font-size: 13px; color: var(--muted-3);
+  }
+  .toolbar strong { color: var(--fg); }
+  .toolbar label { display: flex; align-items: center; gap: 10px; }
+  .toolbar select { background: var(--bg-card); border: 1px solid var(--line-3); color: var(--fg); padding: 9px 12px; cursor: pointer; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+  [data-item] { display: grid; }
+</style>

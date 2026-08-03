@@ -1,0 +1,204 @@
+---
+import Base from '../layouts/Base.astro';
+
+// SSR: los precios se recalculan en /api/checkout — nunca se confía en el cliente
+export const prerender = false;
+
+const wompiKey = import.meta.env.PUBLIC_WOMPI_PUBLIC_KEY || '';
+const departamentos = [
+  'Antioquia', 'Atlántico', 'Bogotá D.C.', 'Bolívar', 'Boyacá', 'Caldas', 'Cauca', 'Cesar',
+  'Córdoba', 'Cundinamarca', 'Huila', 'La Guajira', 'Magdalena', 'Meta', 'Nariño',
+  'Norte de Santander', 'Quindío', 'Risaralda', 'Santander', 'Sucre', 'Tolima', 'Valle del Cauca',
+];
+---
+
+<Base title="Checkout">
+  <main class="container">
+    <h1 class="display" data-hero>Finalizar <span class="neon">compra</span></h1>
+    <p class="sub" data-hero>Pago seguro con Wompi: PSE, Nequi, Bancolombia y tarjetas.</p>
+
+    <div class="split layout">
+      <form data-checkout-form class="form">
+        <h2>1 · Tus datos</h2>
+        <div class="two">
+          <div class="field"><label for="nombre">Nombre completo</label><input id="nombre" name="nombre" required autocomplete="name" /></div>
+          <div class="field"><label for="telefono">Teléfono / WhatsApp</label><input id="telefono" name="telefono" type="tel" required autocomplete="tel" /></div>
+        </div>
+        <div class="field"><label for="email">Correo electrónico</label><input id="email" name="email" type="email" required autocomplete="email" /></div>
+
+        <h2>2 · Entrega</h2>
+        <div class="two">
+          <div class="field">
+            <label for="departamento">Departamento</label>
+            <select id="departamento" name="departamento" required>
+              <option value="">Selecciona…</option>
+              {departamentos.map((d) => <option value={d}>{d}</option>)}
+            </select>
+          </div>
+          <div class="field"><label for="ciudad">Ciudad</label><input id="ciudad" name="ciudad" required autocomplete="address-level2" /></div>
+        </div>
+        <div class="field"><label for="direccion">Dirección</label><input id="direccion" name="direccion" required autocomplete="street-address" /></div>
+        <div class="field"><label for="indicaciones">Indicaciones (opcional)</label><textarea id="indicaciones" name="indicaciones" rows="2"></textarea></div>
+
+        <h2>3 · Pago</h2>
+        <div class="pasarelas">
+          <label class="pasarela">
+            <input type="radio" name="pasarela" value="wompi" checked />
+            <span><strong>Wompi</strong> · PSE, Nequi, Bancolombia, tarjetas</span>
+          </label>
+          <label class="pasarela">
+            <input type="radio" name="pasarela" value="mercadopago" disabled />
+            <span><strong>Mercado Pago</strong> · próximamente</span>
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-neon pay" data-pay-button>Pagar de forma segura →</button>
+        <div class="error" data-checkout-error hidden></div>
+      </form>
+
+      <aside class="summary">
+        <h2>Tu pedido</h2>
+        <div data-checkout-lines class="mini-lines"></div>
+        <div class="row"><span>Subtotal</span><strong data-subtotal></strong></div>
+        <div class="row"><span>Envío</span><strong data-envio></strong></div>
+        <div class="hr"></div>
+        <div class="row total"><span>Total</span><strong data-total></strong></div>
+        <div class="note">Los precios se verifican de nuevo en el servidor antes de enviar el pago.</div>
+      </aside>
+    </div>
+  </main>
+
+  {wompiKey && <script is:inline src="https://checkout.wompi.co/widget.js"></script>}
+</Base>
+
+<script>
+  import { $cart, $subtotal, $envio, $total } from '../lib/cart';
+  import { cop } from '../lib/money';
+
+  function renderResumen() {
+    const cont = document.querySelector<HTMLElement>('[data-checkout-lines]');
+    if (!cont) return;
+    const lines = $cart.get();
+    cont.innerHTML = lines
+      .map((l) => `<div class="mini"><span>${l.cantidad}× ${l.nombre}${l.color ? ` (${l.color})` : ''}</span><strong>${cop(l.precio * l.cantidad)}</strong></div>`)
+      .join('');
+    document.querySelector('[data-subtotal]')!.textContent = cop($subtotal.get());
+    document.querySelector('[data-envio]')!.textContent = $envio.get() === 0 ? '¡Gratis!' : cop($envio.get());
+    document.querySelector('[data-total]')!.textContent = cop($total.get());
+  }
+
+  async function pagar(e: SubmitEvent) {
+    e.preventDefault();
+    const form = e.target as HTMLFormElement;
+    const errEl = document.querySelector<HTMLElement>('[data-checkout-error]')!;
+    const btn = document.querySelector<HTMLButtonElement>('[data-pay-button]')!;
+    errEl.hidden = true;
+
+    const lines = $cart.get();
+    if (!lines.length) {
+      errEl.textContent = 'Tu carrito está vacío.';
+      errEl.hidden = false;
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Preparando pago…';
+    try {
+      const fd = new FormData(form);
+      const res = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: lines.map((l) => ({ slug: l.slug, cantidad: l.cantidad, color: l.color })),
+          cliente: { nombre: fd.get('nombre'), email: fd.get('email'), telefono: fd.get('telefono') },
+          entrega: {
+            departamento: fd.get('departamento'),
+            ciudad: fd.get('ciudad'),
+            direccion: fd.get('direccion'),
+            indicaciones: fd.get('indicaciones'),
+          },
+          pasarela: fd.get('pasarela'),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'No pudimos preparar el pago.');
+
+      if (data.demo) {
+        errEl.textContent = 'Modo demo: configura las llaves de Wompi en .env para abrir el checkout real. Pedido creado: ' + data.referencia;
+        errEl.hidden = false;
+        return;
+      }
+
+      // Widget de Wompi (checkout.wompi.co/widget.js)
+      // @ts-expect-error WidgetCheckout la inyecta el script de Wompi
+      const checkout = new WidgetCheckout({
+        currency: 'COP',
+        amountInCents: data.amountInCents,
+        reference: data.referencia,
+        publicKey: data.publicKey,
+        signature: { integrity: data.firma },
+        redirectUrl: `${location.origin}/pago/resultado?ref=${data.referencia}`,
+        customerData: {
+          email: fd.get('email') as string,
+          fullName: fd.get('nombre') as string,
+          phoneNumber: fd.get('telefono') as string,
+          phoneNumberPrefix: '+57',
+        },
+      });
+      checkout.open(() => {
+        // El estado real lo fija el webhook; el redirect es informativo
+        location.href = `/pago/resultado?ref=${data.referencia}`;
+      });
+    } catch (err) {
+      errEl.textContent = err instanceof Error ? err.message : 'Error inesperado.';
+      errEl.hidden = false;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Pagar de forma segura →';
+    }
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    const form = document.querySelector<HTMLFormElement>('[data-checkout-form]');
+    if (!form) return;
+    renderResumen();
+    form.addEventListener('submit', pagar);
+  });
+</script>
+
+<style>
+  main { max-width: 1120px; padding: clamp(32px, 4vw, 56px) 24px clamp(48px, 6vw, 80px); }
+  h1 { margin: 0 0 8px; font-size: clamp(32px, 4vw, 52px); }
+  .neon { color: var(--neon); }
+  .sub { margin: 0 0 28px; color: var(--muted-3); font-size: 14px; }
+
+  .layout { grid-template-columns: 1.5fr 1fr; align-items: start; }
+  .form { display: grid; gap: 14px; }
+  .form h2 { margin: 18px 0 4px; font-size: 13px; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; color: var(--neon); }
+  .form h2:first-child { margin-top: 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .two { grid-template-columns: 1fr; } }
+
+  .pasarelas { display: grid; gap: 10px; }
+  .pasarela {
+    display: flex; align-items: center; gap: 12px; border: 1px solid var(--line-3);
+    padding: 14px 16px; cursor: pointer; font-size: 14px; color: var(--muted);
+  }
+  .pasarela:has(input:checked) { border-color: var(--neon); color: var(--fg); }
+  .pasarela:has(input:disabled) { opacity: .45; cursor: not-allowed; }
+  .pasarela input { accent-color: var(--neon); }
+
+  .pay { margin-top: 10px; padding: 18px; font-size: 14px; }
+  .error { border: 1px solid #ff5a4d; color: #ff9d94; padding: 13px 16px; font-size: 13.5px; }
+
+  .summary { border: 1px solid var(--line-2); background: var(--bg-card); padding: 22px; position: sticky; top: 96px; }
+  .summary h2 { margin: 0 0 16px; font-size: 14px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
+  .mini-lines { display: grid; gap: 10px; margin-bottom: 16px; }
+  .mini-lines :global(.mini) { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; }
+  .mini-lines :global(.mini span) { color: var(--muted); }
+  .row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 12px; }
+  .row span { color: var(--muted-3); }
+  .hr { height: 1px; background: var(--line-2); margin: 4px 0 12px; }
+  .total strong { font-size: 24px; font-weight: 900; color: var(--neon-2); }
+  .note { font-size: 12px; color: var(--faint); line-height: 1.6; }
+</style>
